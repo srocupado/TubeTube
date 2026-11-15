@@ -158,11 +158,7 @@ public final class DownloaderImpl extends Downloader {
 
         // TubeTube Conta: sign YouTube web-client API requests with the account session
         final boolean signed = YoutubeAccount.shouldSign(url, dataToSend);
-        String cookies = getCookies(url);
-        if (signed) {
-            cookies = cookies.isEmpty() ? YoutubeAccount.cookieHeader()
-                    : cookies + "; " + YoutubeAccount.cookieHeader();
-        }
+        final String cookies = getCookies(url);
         if (!cookies.isEmpty()) {
             requestBuilder.addHeader("Cookie", cookies);
         }
@@ -174,10 +170,19 @@ public final class DownloaderImpl extends Downloader {
         });
 
         if (signed) {
-            YoutubeAccount.authHeaders(System.currentTimeMillis() / 1000).forEach((name, value) -> {
-                requestBuilder.removeHeader(name);
-                requestBuilder.addHeader(name, value);
-            });
+            // the extractor sends its own Cookie header (consent), which replaced ours above:
+            // merge everything into one header, the session last
+            final StringBuilder cookieHeader = new StringBuilder(cookies);
+            final List<String> extractorCookies = headers.get("Cookie");
+            if (extractorCookies != null) {
+                extractorCookies.forEach(value -> cookieHeader
+                        .append(cookieHeader.length() > 0 ? "; " : "").append(value));
+            }
+            cookieHeader.append(cookieHeader.length() > 0 ? "; " : "")
+                    .append(YoutubeAccount.cookieHeader());
+            requestBuilder.header("Cookie", cookieHeader.toString());
+            YoutubeAccount.authHeaders(System.currentTimeMillis() / 1000)
+                    .forEach(requestBuilder::header);
         }
 
         try (

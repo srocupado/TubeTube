@@ -97,7 +97,11 @@ class AccountSettingsFragment : BasePreferenceFragment() {
                     preference.setSummary(R.string.account_import_subscriptions_summary)
                     Toast.makeText(
                         context,
-                        getString(R.string.account_error, error.message.orEmpty()),
+                        if (error is AccountApi.NotSignedInException) {
+                            getString(R.string.account_session_rejected)
+                        } else {
+                            getString(R.string.account_error, error.message.orEmpty())
+                        },
                         Toast.LENGTH_LONG
                     ).show()
                 })

@@ -99,8 +99,18 @@ object AccountApi {
             builder.value("browseId", browseId)
         }
         val body = JsonWriter.string(builder.done()).toByteArray(Charsets.UTF_8)
-        return YoutubeParsingHelper.getJsonPostResponse("browse", body, localization)
+        val response = YoutubeParsingHelper.getJsonPostResponse("browse", body, localization)
+        val loggedOut = response.getObject("responseContext")
+            .getObject("mainAppWebResponseContext")
+            .getBoolean("loggedOut", false)
+        if (loggedOut) {
+            // otherwise an anonymous answer would look like an empty account
+            throw NotSignedInException()
+        }
+        return response
     }
+
+    class NotSignedInException : Exception("YouTube did not accept the session: sign in again")
 
     /** Video entries of a home page, in order; skips ads, Shorts and other shelves. */
     private fun collect(node: Any?, out: MutableList<JsonObject>) {

@@ -141,4 +141,5 @@
     <string name="account_home_tab_title">Recommended</string>
     <string name="account_home_empty">YouTube returned no recommendations</string>
     <string name="account_not_logged_in">Sign in at Settings → Google account (test)</string>
+    <string name="account_session_rejected">YouTube did not accept the saved session. Sign out and sign in again (use the VPN or Direct mode)</string>
 </resources>

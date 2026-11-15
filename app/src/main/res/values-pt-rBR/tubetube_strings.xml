@@ -141,4 +141,5 @@
     <string name="account_home_tab_title">Recomendados</string>
     <string name="account_home_empty">O YouTube não mandou recomendações</string>
     <string name="account_not_logged_in">Entre na conta em Configurações → Conta Google (teste)</string>
+    <string name="account_session_rejected">O YouTube não aceitou a sessão salva. Saia e entre de novo (use o modo VPN ou Direto)</string>
 </resources>

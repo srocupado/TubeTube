@@ -41,8 +41,12 @@ configure<ApplicationExtension> {
     namespace = NEWPIPE_APPLICATION_ID_OLD
 
     defaultConfig {
-        applicationId = "io.github.srocupado.tubetube"
-        resValue("string", "app_name", "TubeTube")
+        // TubeTube: "-PtubetubeEdition=account" builds "TubeTube Conta", a separate app (own id,
+        // installs next to TubeTube) with the experimental Google account features enabled
+        val accountEdition = project.findProperty("tubetubeEdition") == "account"
+        applicationId = "io.github.srocupado.tubetube" + if (accountEdition) ".account" else ""
+        resValue("string", "app_name", if (accountEdition) "TubeTube Conta" else "TubeTube")
+        buildConfigField("boolean", "ACCOUNT_EDITION", accountEdition.toString())
         // tor-android and the WireGuard tunnel need Android 7.0+ (NewPipe itself: 6.0+)
         minSdk {
             version = release(24)

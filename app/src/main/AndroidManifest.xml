@@ -154,6 +154,10 @@
         </activity>
 
         <activity
+            android:name=".account.AccountLoginActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".error.ReCaptchaActivity"
             android:exported="false"
             android:label="@string/recaptcha" />

@@ -11,6 +11,7 @@ import com.grack.nanojson.JsonObject;
 import com.grack.nanojson.JsonStringWriter;
 
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.account.AccountHomeFragment;
 import org.schabi.newpipe.database.LocalItem.LocalItemType;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
@@ -167,7 +168,8 @@ public abstract class Tab {
         CHANNEL(new ChannelTab()),
         PLAYLIST(new PlaylistTab()),
         FEEDGROUP(new FeedGroupTab()),
-        SUGGESTIONS(new SuggestionsTab());
+        SUGGESTIONS(new SuggestionsTab()),
+        ACCOUNT_HOME(new AccountHomeTab());
 
         private final Tab tab;
 
@@ -311,6 +313,32 @@ public abstract class Tab {
         @Override
         public SuggestionsFragment getFragment(final Context context) {
             return new SuggestionsFragment();
+        }
+    }
+
+    /** TubeTube Conta: the signed-in account's YouTube home page. */
+    public static class AccountHomeTab extends Tab {
+        public static final int ID = 1002;
+
+        @Override
+        public int getTabId() {
+            return ID;
+        }
+
+        @Override
+        public String getTabName(final Context context) {
+            return context.getString(R.string.account_home_tab_title);
+        }
+
+        @DrawableRes
+        @Override
+        public int getTabIconRes(final Context context) {
+            return R.drawable.ic_whatshot;
+        }
+
+        @Override
+        public AccountHomeFragment getFragment(final Context context) {
+            return new AccountHomeFragment();
         }
     }
 

@@ -27,6 +27,7 @@ import java.net.SocketException
 import org.acra.ACRA.init
 import org.acra.ACRA.isACRASenderServiceProcess
 import org.acra.config.CoreConfigurationBuilder
+import org.schabi.newpipe.account.YoutubeAccount
 import org.schabi.newpipe.error.ReCaptchaActivity
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.downloader.Downloader
@@ -100,6 +101,7 @@ open class App :
         // Before any network access: route everything through the privacy tunnel (fail closed)
         // (the crash-report process only gets the fail-closed proxy selector, not a second tunnel)
         TunnelManager.init(this, startTunnel = !isACRASenderServiceProcess())
+        YoutubeAccount.init(this)
 
         NewPipe.init(
             getDownloader(),

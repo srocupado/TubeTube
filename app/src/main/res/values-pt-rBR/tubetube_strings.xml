@@ -120,4 +120,25 @@
     <string name="new_video_notifications_blocked">As notificações do TubeTube estão bloqueadas nas configurações do Android: libere lá</string>
     <string name="voice_search">Busca por voz</string>
     <string name="voice_search_unavailable">Nenhum app de reconhecimento de voz no celular. Instale um (ex.: FUTO Voice Input) ou use o microfone do teclado</string>
+    <string name="account_settings_title">Conta Google (teste)</string>
+    <string name="account_settings_summary">Recomendações, inscrições e histórico da sua conta do YouTube</string>
+    <string name="account_status_title">Conta</string>
+    <string name="account_status_logged_in">Conectado</string>
+    <string name="account_status_logged_out">Não conectado</string>
+    <string name="account_login">Entrar com Google</string>
+    <string name="account_login_summary">Use uma conta secundária: o Google pode suspender contas usadas em apps não oficiais</string>
+    <string name="account_login_done">Conectado</string>
+    <string name="account_logout">Sair</string>
+    <string name="account_logout_confirm">Sair e apagar a sessão guardada neste celular?</string>
+    <string name="account_import_subscriptions_title">Importar as inscrições da conta</string>
+    <string name="account_import_subscriptions_summary">Adiciona os canais que a conta segue às Inscrições (nada é removido)</string>
+    <string name="account_import_subscriptions_running">Importando…</string>
+    <string name="account_import_subscriptions_done">%1$d canais na conta, %2$d adicionados</string>
+    <string name="account_history_title">Salvar o que eu assisto no histórico da conta</string>
+    <string name="account_history_summary">Os vídeos tocados aqui aparecem no histórico do YouTube e influenciam as recomendações</string>
+    <string name="account_info">Logado, o YouTube liga o que você assiste aqui à conta. Os pedidos continuam passando pelo túnel de privacidade, mas o Google sabe que é você. Entrar pelo Tor pode ser bloqueado pelo Google: use o modo VPN ou Direto para fazer o login. A sessão fica guardada só neste celular.</string>
+    <string name="account_error">Falha ao falar com a conta: %s</string>
+    <string name="account_home_tab_title">Recomendados</string>
+    <string name="account_home_empty">O YouTube não mandou recomendações</string>
+    <string name="account_not_logged_in">Entre na conta em Configurações → Conta Google (teste)</string>
 </resources>

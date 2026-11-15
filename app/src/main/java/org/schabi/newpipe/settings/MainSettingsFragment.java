@@ -7,6 +7,7 @@ import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 
+import org.schabi.newpipe.BuildConfig;
 import org.schabi.newpipe.MainActivity;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.util.ReleaseVersionUtil;
@@ -28,6 +29,12 @@ public class MainSettingsFragment extends BasePreferenceFragment {
                     requirePreference(R.string.update_pref_screen_key));
 
             defaultPreferences.edit().putBoolean(getString(R.string.update_app_key), false).apply();
+        }
+
+        // TubeTube: the Google account screen only exists in "TubeTube Conta"
+        if (!BuildConfig.ACCOUNT_EDITION) {
+            getPreferenceScreen().removePreference(
+                    requirePreference(R.string.account_settings_key));
         }
 
         // Hide debug preferences in RELEASE build variant

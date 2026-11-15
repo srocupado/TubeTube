@@ -120,4 +120,25 @@
     <string name="new_video_notifications_blocked">Notifications are blocked for TubeTube in Android settings: allow them there</string>
     <string name="voice_search">Voice search</string>
     <string name="voice_search_unavailable">No speech recognition app on this phone. Install one (e.g. FUTO Voice Input) or use the keyboard mic</string>
+    <string name="account_settings_title">Google account (test)</string>
+    <string name="account_settings_summary">Recommendations, subscriptions and history from your YouTube account</string>
+    <string name="account_status_title">Account</string>
+    <string name="account_status_logged_in">Signed in</string>
+    <string name="account_status_logged_out">Not signed in</string>
+    <string name="account_login">Sign in with Google</string>
+    <string name="account_login_summary">Use a secondary account: Google may suspend accounts used in unofficial apps</string>
+    <string name="account_login_done">Signed in</string>
+    <string name="account_logout">Sign out</string>
+    <string name="account_logout_confirm">Sign out and delete the saved session from this phone?</string>
+    <string name="account_import_subscriptions_title">Import the account\'s subscriptions</string>
+    <string name="account_import_subscriptions_summary">Adds the channels the account follows to Subscriptions (nothing is removed)</string>
+    <string name="account_import_subscriptions_running">Importing…</string>
+    <string name="account_import_subscriptions_done">%1$d channels in the account, %2$d added</string>
+    <string name="account_history_title">Save what I watch in the account history</string>
+    <string name="account_history_summary">Videos played here show up in YouTube\'s history and shape its recommendations</string>
+    <string name="account_info">Signed in, YouTube links what you watch here to the account. Requests still go through the privacy tunnel, but Google knows it is you. Signing in through Tor may be blocked by Google: use the VPN or Direct mode to sign in. The session is kept only on this phone.</string>
+    <string name="account_error">Account request failed: %s</string>
+    <string name="account_home_tab_title">Recommended</string>
+    <string name="account_home_empty">YouTube returned no recommendations</string>
+    <string name="account_not_logged_in">Sign in at Settings → Google account (test)</string>
 </resources>

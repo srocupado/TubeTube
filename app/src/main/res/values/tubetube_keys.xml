@@ -43,4 +43,10 @@
         <item>24</item>
     </string-array>
     <string name="background_refresh_wifi_only_key" translatable="false">background_refresh_wifi_only</string>
+    <string name="account_settings_key" translatable="false">account_settings</string>
+    <string name="account_status_key" translatable="false">account_status</string>
+    <string name="account_login_key" translatable="false">account_login</string>
+    <string name="account_logout_key" translatable="false">account_logout</string>
+    <string name="account_import_subscriptions_key" translatable="false">account_import_subscriptions</string>
+    <string name="account_history_key" translatable="false">account_history</string>
 </resources>

@@ -12,6 +12,14 @@
         app:iconSpaceReserved="false" />
 
     <PreferenceScreen
+        android:fragment="org.schabi.newpipe.account.AccountSettingsFragment"
+        android:icon="@drawable/ic_person"
+        android:key="@string/account_settings_key"
+        android:summary="@string/account_settings_summary"
+        android:title="@string/account_settings_title"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceScreen
         android:fragment="org.schabi.newpipe.settings.SponsorBlockSettingsFragment"
         android:icon="@drawable/ic_sponsorblock"
         android:summary="@string/sponsorblock_summary"

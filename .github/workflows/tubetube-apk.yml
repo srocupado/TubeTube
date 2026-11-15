@@ -45,6 +45,17 @@ jobs:
       - name: Build release APK
         run: ./gradlew :app:assembleRelease -DskipFormatKtlint
 
+      # "TubeTube Conta": separate app (own id) with the experimental Google account features
+      - name: Build account edition APK
+        run: |
+          mkdir -p "$RUNNER_TEMP/standard"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/standard/"
+          cp app/build/outputs/apk/release/output-metadata.json "$RUNNER_TEMP/standard/"
+          ./gradlew :app:assembleRelease -PtubetubeEdition=account -DskipFormatKtlint
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/account-unsigned.apk"
+          cp "$RUNNER_TEMP/standard/app-release-unsigned.apk" app/build/outputs/apk/release/
+          cp "$RUNNER_TEMP/standard/output-metadata.json" app/build/outputs/apk/release/
+
       - name: Sign APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -61,6 +72,9 @@ jobs:
             OUT="dist/TubeTube-v${VERSION}.apk"
             "$BT/apksigner" sign --ks "$RUNNER_TEMP/tubetube.jks" --ks-pass env:KEYSTORE_PASSWORD \
               --out "$OUT" "$RUNNER_TEMP/aligned.apk"
+            "$BT/zipalign" -p -f 4 "$RUNNER_TEMP/account-unsigned.apk" "$RUNNER_TEMP/account-aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/tubetube.jks" --ks-pass env:KEYSTORE_PASSWORD \
+              --out "dist/TubeTube-Conta-v${VERSION}.apk" "$RUNNER_TEMP/account-aligned.apk"
             rm -f "$RUNNER_TEMP/tubetube.jks"
             echo "SIGNED_WITH_RELEASE_KEY=true" >> "$GITHUB_ENV"
           else
@@ -71,6 +85,9 @@ jobs:
             OUT="dist/TubeTube-v${VERSION}-TEST-KEY.apk"
             "$BT/apksigner" sign --ks "$RUNNER_TEMP/throwaway.jks" --ks-pass pass:throwaway \
               --out "$OUT" "$RUNNER_TEMP/aligned.apk"
+            "$BT/zipalign" -p -f 4 "$RUNNER_TEMP/account-unsigned.apk" "$RUNNER_TEMP/account-aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/throwaway.jks" --ks-pass pass:throwaway \
+              --out "dist/TubeTube-Conta-v${VERSION}-TEST-KEY.apk" "$RUNNER_TEMP/account-aligned.apk"
             echo "SIGNED_WITH_RELEASE_KEY=false" >> "$GITHUB_ENV"
           fi
 

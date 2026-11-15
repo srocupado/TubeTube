@@ -4,7 +4,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.XmlRes;
 import androidx.fragment.app.Fragment;
 
+import org.schabi.newpipe.BuildConfig;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.account.AccountSettingsFragment;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -44,6 +46,8 @@ public final class SettingsResourceRegistry {
         add(BackupRestoreSettingsFragment.class, R.xml.backup_restore_settings);
         add(PrivacyTunnelSettingsFragment.class, R.xml.privacy_tunnel_settings);
         add(SponsorBlockSettingsFragment.class, R.xml.sponsorblock_settings);
+        add(AccountSettingsFragment.class, R.xml.account_settings)
+                .setSearchable(BuildConfig.ACCOUNT_EDITION);
     }
 
     private SettingRegistryEntry add(

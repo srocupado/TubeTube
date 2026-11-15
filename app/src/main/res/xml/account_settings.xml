@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/account_settings_title">
+
+    <Preference
+        android:key="@string/account_status_key"
+        android:selectable="false"
+        android:title="@string/account_status_title"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+    <Preference
+        android:key="@string/account_login_key"
+        android:summary="@string/account_login_summary"
+        android:title="@string/account_login"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+    <Preference
+        android:key="@string/account_logout_key"
+        android:title="@string/account_logout"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+    <Preference
+        android:key="@string/account_import_subscriptions_key"
+        android:summary="@string/account_import_subscriptions_summary"
+        android:title="@string/account_import_subscriptions_title"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+    <SwitchPreference
+        android:defaultValue="true"
+        android:key="@string/account_history_key"
+        android:summary="@string/account_history_summary"
+        android:title="@string/account_history_title"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+    <Preference
+        android:selectable="false"
+        android:summary="@string/account_info"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+</PreferenceScreen>

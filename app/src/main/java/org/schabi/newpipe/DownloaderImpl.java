@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
 
+import org.schabi.newpipe.account.YoutubeAccount;
 import org.schabi.newpipe.error.ReCaptchaActivity;
 import org.schabi.newpipe.extractor.downloader.Downloader;
 import org.schabi.newpipe.extractor.downloader.Request;
@@ -155,7 +156,13 @@ public final class DownloaderImpl extends Downloader {
                 .url(url)
                 .addHeader("User-Agent", USER_AGENT);
 
-        final String cookies = getCookies(url);
+        // TubeTube Conta: sign YouTube web-client API requests with the account session
+        final boolean signed = YoutubeAccount.shouldSign(url, dataToSend);
+        String cookies = getCookies(url);
+        if (signed) {
+            cookies = cookies.isEmpty() ? YoutubeAccount.cookieHeader()
+                    : cookies + "; " + YoutubeAccount.cookieHeader();
+        }
         if (!cookies.isEmpty()) {
             requestBuilder.addHeader("Cookie", cookies);
         }
@@ -165,6 +172,13 @@ public final class DownloaderImpl extends Downloader {
             headerValueList.forEach(headerValue ->
                     requestBuilder.addHeader(headerName, headerValue));
         });
+
+        if (signed) {
+            YoutubeAccount.authHeaders(System.currentTimeMillis() / 1000).forEach((name, value) -> {
+                requestBuilder.removeHeader(name);
+                requestBuilder.addHeader(name, value);
+            });
+        }
 
         try (
                 okhttp3.Response response = client.newCall(requestBuilder.build()).execute()

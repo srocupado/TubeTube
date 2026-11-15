@@ -84,6 +84,7 @@ import com.google.android.exoplayer2.video.VideoSize;
 
 import org.schabi.newpipe.MainActivity;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.account.AccountHistory;
 import org.schabi.newpipe.databinding.PlayerBinding;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
@@ -1948,6 +1949,7 @@ public final class Player implements PlaybackListener, Listener {
 
         maybeAutoQueueNextStream(info);
         sponsorBlockSkipper.onStream(info);
+        AccountHistory.onStream(context, info);
 
         loadCurrentThumbnail(info.getThumbnails());
         registerStreamViewed();

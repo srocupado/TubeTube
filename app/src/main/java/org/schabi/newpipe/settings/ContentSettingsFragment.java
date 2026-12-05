@@ -19,11 +19,14 @@ import org.schabi.newpipe.DownloaderImpl;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.local.background.BackgroundRefreshWorker;
+import org.schabi.newpipe.local.filter.ContentBlocklist;
 import org.schabi.newpipe.player.helper.PlayerHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.image.ImageStrategy;
 import org.schabi.newpipe.util.image.PreferredImageQuality;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import coil3.SingletonImageLoader;
@@ -40,6 +43,42 @@ public class ContentSettingsFragment extends BasePreferenceFragment {
         setupAppLanguagePreferences();
         setupImageQualityPref();
         setupBackgroundRefreshPrefs();
+        setupBlocklistPrefs();
+    }
+
+    private void setupBlocklistPrefs() {
+        requirePreference(R.string.blocked_channels_key).setOnPreferenceClickListener(p -> {
+            final List<ContentBlocklist.Channel> channels =
+                    ContentBlocklist.INSTANCE.channels(requireContext());
+            if (channels.isEmpty()) {
+                Toast.makeText(requireContext(), R.string.blocked_channels_none,
+                        Toast.LENGTH_LONG).show();
+                return true;
+            }
+            final String[] names = channels.stream()
+                    .map(ContentBlocklist.Channel::getName).toArray(String[]::new);
+            final boolean[] unblock = new boolean[names.length];
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.blocked_channels_title)
+                    .setMultiChoiceItems(names, unblock, (d, which, checked) ->
+                            unblock[which] = checked)
+                    .setPositiveButton(R.string.blocked_channels_unblock, (d, w) -> {
+                        final List<String> urls = new ArrayList<>();
+                        for (int i = 0; i < unblock.length; i++) {
+                            if (unblock[i]) {
+                                urls.add(channels.get(i).getUrl());
+                            }
+                        }
+                        ContentBlocklist.INSTANCE.unblockChannels(requireContext(), urls);
+                    })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+            return true;
+        });
+        requirePreference(R.string.blocked_words_key).setOnPreferenceChangeListener((p, value) -> {
+            ContentBlocklist.INSTANCE.setWords(requireContext(), (String) value);
+            return true;
+        });
     }
 
     private void setupBackgroundRefreshPrefs() {

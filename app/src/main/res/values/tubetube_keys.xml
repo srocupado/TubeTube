@@ -49,4 +49,6 @@
     <string name="account_logout_key" translatable="false">account_logout</string>
     <string name="account_import_subscriptions_key" translatable="false">account_import_subscriptions</string>
     <string name="account_history_key" translatable="false">account_history</string>
+    <string name="blocked_channels_key" translatable="false">tubetube_blocked_channels_screen</string>
+    <string name="blocked_words_key" translatable="false">tubetube_blocked_words</string>
 </resources>

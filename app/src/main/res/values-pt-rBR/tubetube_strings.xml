@@ -142,4 +142,14 @@
     <string name="account_home_empty">O YouTube não mandou recomendações</string>
     <string name="account_not_logged_in">Entre na conta em Configurações → Conta Google (teste)</string>
     <string name="account_session_rejected">O YouTube não aceitou a sessão salva. Saia e entre de novo (use o modo VPN ou Direto)</string>
+    <string name="block_channel">Não mostrar este canal</string>
+    <string name="block_channel_done">%s não vai mais aparecer em sugestões, recomendações nem na busca</string>
+    <string name="blocklist_category_title">Bloqueios</string>
+    <string name="blocked_channels_title">Canais bloqueados</string>
+    <string name="blocked_channels_summary">Somem das Sugestões, Recomendados e da busca. Segure o dedo num vídeo para bloquear o canal</string>
+    <string name="blocked_channels_none">Nenhum canal bloqueado ainda: segure o dedo num vídeo e escolha Não mostrar este canal</string>
+    <string name="blocked_channels_unblock">Desbloquear</string>
+    <string name="blocked_words_title">Palavras bloqueadas</string>
+    <string name="blocked_words_summary">Vídeos com alguma delas no título somem de todas as abas, inclusive Novidades</string>
+    <string name="blocked_words_dialog">Separe por vírgula, ex.: react, pegadinha, #shorts</string>
 </resources>

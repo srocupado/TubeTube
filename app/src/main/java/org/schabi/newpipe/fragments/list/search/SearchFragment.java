@@ -69,6 +69,7 @@ import org.schabi.newpipe.fragments.BackPressable;
 import org.schabi.newpipe.fragments.list.BaseListFragment;
 import org.schabi.newpipe.ktx.AnimationType;
 import org.schabi.newpipe.ktx.ExceptionUtils;
+import org.schabi.newpipe.local.filter.ContentBlocklist;
 import org.schabi.newpipe.local.filter.InfoItemsFilter;
 import org.schabi.newpipe.local.filter.VideoFilter;
 import org.schabi.newpipe.local.filter.VideoFilterDialog;
@@ -108,6 +109,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     /** Every result loaded for the current search, before the filter. */
     private final List<InfoItem> rawResults = new ArrayList<>();
     private int emptyPagesInARow = 0;
+    @Nullable
+    private Disposable blocklistChanges;
 
     /*//////////////////////////////////////////////////////////////////////////
     // Search
@@ -227,6 +230,13 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     public void onAttach(@NonNull final Context context) {
         super.onAttach(context);
         videoFilter = VideoFilterStore.SEARCH.load(context);
+        blocklistChanges = ContentBlocklist.INSTANCE.getChanges()
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(ignored -> {
+                    if (getView() != null) {
+                        rerenderResults();
+                    }
+                });
 
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         showLocalSuggestions = NewPipeSettings.showLocalSearchSuggestions(activity, prefs);
@@ -349,6 +359,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (blocklistChanges != null) {
+            blocklistChanges.dispose();
+        }
         if (searchDisposable != null) {
             searchDisposable.dispose();
         }
@@ -1153,7 +1166,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
             rawResults.clear();
             rawResults.addAll(result.getRelatedItems());
             emptyPagesInARow = 0;
-            final List<InfoItem> visible = InfoItemsFilter.apply(videoFilter, rawResults);
+            final List<InfoItem> visible = InfoItemsFilter.apply(videoFilter,
+                    ContentBlocklist.INSTANCE.filter(requireContext(), rawResults));
             if (!visible.isEmpty()) {
                 infoListAdapter.addInfoItemList(visible);
             } else if (!rawResults.isEmpty()) {
@@ -1184,7 +1198,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         if (rawResults.isEmpty()) {
             return;
         }
-        final List<InfoItem> visible = InfoItemsFilter.apply(videoFilter, rawResults);
+        final List<InfoItem> visible = InfoItemsFilter.apply(videoFilter,
+                    ContentBlocklist.INSTANCE.filter(requireContext(), rawResults));
         infoListAdapter.clearStreamItemList();
         if (visible.isEmpty()) {
             showFilteredOutState();
@@ -1238,7 +1253,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         rawResults.addAll(result.getItems());
         if (videoFilter.getSort() == VideoFilter.Sort.DEFAULT) {
             final List<InfoItem> visibleNew = InfoItemsFilter.apply(videoFilter,
-                    new ArrayList<>(result.getItems()));
+                    ContentBlocklist.INSTANCE.filter(requireContext(),
+                            new ArrayList<InfoItem>(result.getItems())));
             infoListAdapter.addInfoItemList(visibleNew);
             if (!visibleNew.isEmpty()) {
                 emptyPagesInARow = 0;

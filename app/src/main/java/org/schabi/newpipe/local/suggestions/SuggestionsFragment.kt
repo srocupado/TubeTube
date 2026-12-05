@@ -24,6 +24,7 @@ import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.fragments.list.BaseListInfoFragment
 import org.schabi.newpipe.local.background.BotBlockGuard
+import org.schabi.newpipe.local.filter.ContentBlocklist
 import org.schabi.newpipe.local.filter.VideoFacts
 import org.schabi.newpipe.local.filter.VideoFilter
 import org.schabi.newpipe.local.filter.VideoFilterDialog
@@ -67,6 +68,11 @@ class SuggestionsFragment :
                         rerender()
                     }
                 }
+        )
+        disposables.add(
+            ContentBlocklist.changes
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe { if (view != null) rerender() }
         )
     }
 
@@ -208,7 +214,7 @@ class SuggestionsFragment :
 
     // ---- filtering ----
 
-    private fun visible(items: List<StreamInfoItem>): List<StreamInfoItem> = filter.apply(items, subscribedChannels) { VideoFacts.of(it) }
+    private fun visible(items: List<StreamInfoItem>): List<StreamInfoItem> = filter.apply(ContentBlocklist.filter(requireContext(), items), subscribedChannels) { VideoFacts.of(it) }
 
     /** Shows [rawItems] again through the current filter. */
     private fun rerender() {

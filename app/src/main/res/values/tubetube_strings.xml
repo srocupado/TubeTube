@@ -142,4 +142,14 @@
     <string name="account_home_empty">YouTube returned no recommendations</string>
     <string name="account_not_logged_in">Sign in at Settings → Google account (test)</string>
     <string name="account_session_rejected">YouTube did not accept the saved session. Sign out and sign in again (use the VPN or Direct mode)</string>
+    <string name="block_channel">Do not show this channel</string>
+    <string name="block_channel_done">%s will no longer be suggested, recommended or shown in search</string>
+    <string name="blocklist_category_title">Blocked</string>
+    <string name="blocked_channels_title">Blocked channels</string>
+    <string name="blocked_channels_summary">Hidden from Suggestions, Recommended and search. Long-press a video to block its channel</string>
+    <string name="blocked_channels_none">No blocked channels yet: long-press a video and choose Do not show this channel</string>
+    <string name="blocked_channels_unblock">Unblock</string>
+    <string name="blocked_words_title">Blocked words</string>
+    <string name="blocked_words_summary">Videos whose title contains any of them are hidden everywhere, including the feed</string>
+    <string name="blocked_words_dialog">Separate with commas, e.g.: react, prank, #shorts</string>
 </resources>

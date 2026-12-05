@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.preference.PreferenceManager
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.core.BackpressureStrategy
 import io.reactivex.rxjava3.core.Flowable
 import io.reactivex.rxjava3.functions.Function7
 import io.reactivex.rxjava3.processors.BehaviorProcessor
@@ -26,6 +27,7 @@ import org.schabi.newpipe.local.feed.service.FeedEventManager.Event.ErrorResultE
 import org.schabi.newpipe.local.feed.service.FeedEventManager.Event.IdleEvent
 import org.schabi.newpipe.local.feed.service.FeedEventManager.Event.ProgressEvent
 import org.schabi.newpipe.local.feed.service.FeedEventManager.Event.SuccessResultEvent
+import org.schabi.newpipe.local.filter.ContentBlocklist
 import org.schabi.newpipe.local.filter.VideoFacts
 import org.schabi.newpipe.local.filter.VideoFilter
 import org.schabi.newpipe.local.filter.VideoFilterStore
@@ -69,7 +71,11 @@ class FeedViewModel(
             showFutureItemsFlowable,
             feedDatabaseManager.notLoadedCount(groupId),
             feedDatabaseManager.oldestSubscriptionUpdate(groupId),
-            filter.distinctUntilChanged(),
+            // a blocklist change re-emits the filter so the list is redone
+            Flowable.combineLatest(
+                filter.distinctUntilChanged(),
+                ContentBlocklist.changes.toFlowable(BackpressureStrategy.LATEST).startWithItem(Unit)
+            ) { f, _ -> f },
 
             Function7 {
                     t1: FeedEventManager.Event,
@@ -91,7 +97,9 @@ class FeedViewModel(
                 val streams = feedDatabaseManager
                     .getStreams(groupId, showPlayedItems, showPartiallyPlayedItems, showFutureItems)
                     .blockingGet(arrayListOf())
-                videoFilter.apply(streams) { VideoFacts.of(it.stream) }
+                videoFilter.apply(
+                    streams.filterNot { ContentBlocklist.hasBlockedWord(application, it.stream.title) }
+                ) { VideoFacts.of(it.stream) }
             } else {
                 arrayListOf()
             }

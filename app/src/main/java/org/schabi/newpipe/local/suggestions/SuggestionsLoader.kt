@@ -3,7 +3,9 @@ package org.schabi.newpipe.local.suggestions
 import android.content.Context
 import io.reactivex.rxjava3.core.Flowable
 import io.reactivex.rxjava3.core.Single
+import io.reactivex.rxjava3.schedulers.Schedulers
 import java.util.Collections
+import java.util.concurrent.TimeUnit
 import org.schabi.newpipe.NewPipeDatabase
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.extractor.InfoItem
@@ -35,6 +37,10 @@ object SuggestionsLoader {
     private const val MIN_NEW_ON_REFRESH = 10
     private const val MAX_LIST_SIZE = 200
     private const val CONCURRENT_REQUESTS = 3
+    private const val SEED_TIMEOUT_SECONDS = 45L
+
+    /** Whole computation, so the tab shows an error instead of loading forever. */
+    private const val LOAD_TIMEOUT_SECONDS = 150L
 
     /** Cached suggestions older than this are recomputed when the tab opens. */
     private const val MAX_CACHE_AGE_MILLIS = 12 * 60 * 60 * 1000L
@@ -57,7 +63,10 @@ object SuggestionsLoader {
      * Shows the cached list (minus videos watched since) when fresh enough, otherwise refreshes
      * it. [forceLoad] (pull to refresh) always refreshes.
      */
-    fun load(context: Context, forceLoad: Boolean): Single<SuggestionsInfo> = Single.defer {
+    fun load(context: Context, forceLoad: Boolean): Single<SuggestionsInfo> = loadUntimed(context, forceLoad)
+        .timeout(LOAD_TIMEOUT_SECONDS, TimeUnit.SECONDS, Single.error(SuggestionsTimeoutException()))
+
+    private fun loadUntimed(context: Context, forceLoad: Boolean): Single<SuggestionsInfo> = Single.defer {
         if (!forceLoad) {
             val cached = SuggestionsCache.read(context)
             if (cached != null &&
@@ -100,6 +109,7 @@ object SuggestionsLoader {
      */
     fun newOnTop(context: Context, shown: List<StreamInfoItem>): Single<List<StreamInfoItem>> = Single.fromCallable { localData(context) }
         .flatMap { data -> computeNew(data, shown, true) }
+        .timeout(LOAD_TIMEOUT_SECONDS, TimeUnit.SECONDS, Single.error(SuggestionsTimeoutException()))
         .doOnSuccess { fresh ->
             if (fresh.isNotEmpty()) {
                 SuggestionsCache.write(context, (fresh + shown).take(MAX_LIST_SIZE))
@@ -142,6 +152,7 @@ object SuggestionsLoader {
     fun loadMore(context: Context, shown: List<StreamInfoItem>): Single<InfoItemsPage<InfoItem>> = Single.fromCallable { localData(context) }.flatMap { data ->
         val shownUrls = shown.mapNotNull { it.url }.toHashSet()
         collect(data, candidates(data, shown), shownUrls, ITEMS_PER_PAGE, 0, false)
+            .timeout(LOAD_TIMEOUT_SECONDS, TimeUnit.SECONDS, Single.error(SuggestionsTimeoutException()))
             .doOnError { if (BotBlockGuard.isBotBlock(it)) BotBlockGuard.record(context) }
             .doOnSuccess { (items, _) ->
                 if (items.isNotEmpty()) {
@@ -255,6 +266,10 @@ object SuggestionsLoader {
         }
 
     private fun relatedOf(seed: Seed, forceLoad: Boolean): Single<SeedResult> = ExtractorHelper.getStreamInfo(seed.serviceId, seed.url, forceLoad)
+        // the extractor call is blocking: run each on its own thread, so the requests really
+        // overlap, and never wait forever on one video page
+        .subscribeOn(Schedulers.io())
+        .timeout(SEED_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .map { info -> SeedResult(info.relatedItems.filterIsInstance<StreamInfoItem>(), null) }
         .onErrorResumeNext { error ->
             if (BotBlockGuard.isBotBlock(error)) {
@@ -265,3 +280,7 @@ object SuggestionsLoader {
             }
         }
 }
+
+/** The suggestions could not be computed in time (very slow tunnel, YouTube not answering). */
+class SuggestionsTimeoutException :
+    java.io.IOException("Suggestions took too long: YouTube is not answering through the current route")

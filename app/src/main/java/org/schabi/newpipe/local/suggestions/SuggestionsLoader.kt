@@ -140,7 +140,8 @@ object SuggestionsLoader {
                 val shownUrls = listedUrls + fresh.mapNotNull { it.url }
                 collect(data, candidates(data, listed), shownUrls, wanted - fresh.size, 0, forceLoad)
                     .map { (more, _) -> fresh + more }
-                    .onErrorReturnItem(fresh)
+                    // keep what was found; with nothing found, say why instead of "nothing new"
+                    .onErrorResumeNext { if (fresh.isEmpty()) Single.error(it) else Single.just(fresh) }
             }
         }
     }
@@ -262,6 +263,10 @@ object SuggestionsLoader {
                 // every page failed (offline, tunnel down...): show the error, not "empty"
                 throw results.first().error!!
             }
+            if (related.all { it.isEmpty() }) {
+                // videos practically always have related ones: this is a reading problem
+                throw NoRelatedVideosException()
+            }
             related
         }
 
@@ -280,6 +285,10 @@ object SuggestionsLoader {
             }
         }
 }
+
+/** The video pages loaded, but none of them had related videos. */
+class NoRelatedVideosException :
+    java.io.IOException("YouTube sent no related videos for any of the videos watched last")
 
 /** The suggestions could not be computed in time (very slow tunnel, YouTube not answering). */
 class SuggestionsTimeoutException :

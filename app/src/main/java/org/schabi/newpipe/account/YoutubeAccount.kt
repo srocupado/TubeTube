@@ -55,13 +55,19 @@ object YoutubeAccount {
     /**
      * Signed-in requests: YouTube's web-client API (home, channels list, player metadata) and
      * the playback statistics that put a video in the account's history.
+     *
+     * Not the watch page ("next"): signed in, YouTube nests the related videos in a section the
+     * extractor does not read, so every video would seem to have none (and no suggestions).
      */
     @JvmStatic
     fun shouldSign(url: String, body: ByteArray?): Boolean = isLoggedIn && (
         STATS_URL.containsMatchIn(url) ||
-            url.startsWith("$ORIGIN/youtubei/v1/") &&
+            isSignableEndpoint(url) &&
             body != null && WEB_CLIENT.containsMatchIn(String(body, Charsets.UTF_8))
         )
+
+    internal fun isSignableEndpoint(url: String): Boolean = url.startsWith("$ORIGIN/youtubei/v1/") &&
+        url.removePrefix("$ORIGIN/youtubei/v1/").substringBefore('?') != "next"
 
     /** Cookie header value of the session. */
     @JvmStatic

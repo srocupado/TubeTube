@@ -10,11 +10,13 @@ import org.schabi.newpipe.NewPipeDatabase
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.extractor.InfoItem
 import org.schabi.newpipe.extractor.ListExtractor.InfoItemsPage
+import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
+import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.local.background.BotBlockGuard
 import org.schabi.newpipe.local.feed.FeedDatabaseManager
-import org.schabi.newpipe.util.ExtractorHelper
+import org.schabi.newpipe.util.InfoCache
 
 /**
  * Builds the suggestion list on the device: seeds are the videos watched last (local history)
@@ -252,6 +254,21 @@ object SuggestionsLoader {
         )
     }
 
+    /**
+     * Uses the video page if it is already cached, but does not add new ones to the cache: only
+     * the related items are needed, and dozens of whole pages would stay in memory.
+     */
+    private fun relatedItems(seed: Seed, forceLoad: Boolean): List<StreamInfoItem> {
+        val cached = if (forceLoad) {
+            null
+        } else {
+            InfoCache.getInstance()
+                .getFromKey(seed.serviceId, seed.url, InfoCache.Type.STREAM) as? StreamInfo
+        }
+        val info = cached ?: StreamInfo.getInfo(NewPipe.getService(seed.serviceId), seed.url)
+        return info.relatedItems.filterIsInstance<StreamInfoItem>()
+    }
+
     /** Related items of each seed, in seed order; fails only if every seed failed. */
     private fun relatedOf(seeds: List<Seed>, forceLoad: Boolean): Single<List<List<StreamInfoItem>>> = Flowable.fromIterable(seeds)
         // keeps the seed order (most recent first) while loading a few pages at a time
@@ -270,12 +287,12 @@ object SuggestionsLoader {
             related
         }
 
-    private fun relatedOf(seed: Seed, forceLoad: Boolean): Single<SeedResult> = ExtractorHelper.getStreamInfo(seed.serviceId, seed.url, forceLoad)
+    private fun relatedOf(seed: Seed, forceLoad: Boolean): Single<SeedResult> = Single.fromCallable { relatedItems(seed, forceLoad) }
         // the extractor call is blocking: run each on its own thread, so the requests really
         // overlap, and never wait forever on one video page
         .subscribeOn(Schedulers.io())
         .timeout(SEED_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .map { info -> SeedResult(info.relatedItems.filterIsInstance<StreamInfoItem>(), null) }
+        .map { related -> SeedResult(related, null) }
         .onErrorResumeNext { error ->
             if (BotBlockGuard.isBotBlock(error)) {
                 // IP flagged by YouTube: stop here, more requests would only prolong the block
